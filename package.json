@@ -1,0 +1,20 @@
+{
+  "name": "alpha-props",
+  "version": "1.0.0",
+  "description": "Playwright automation for Alpha Props",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:login": "playwright test tests/login",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "dotenv": "^18.0.10"
+  }
+}
