@@ -20,11 +20,39 @@ class LoginPage extends BasePage {
     this.invalidCredentialsError = page.getByText('Invalid credentials', { exact: true });
   }
 
+  /**
+   * Opens Sign In and waits for the real ready signal (email field),
+   * not document load events.
+   *
+   * Live observation: after navigation commit the app stays on a splash
+   * ("Alpha Props / SIMULATED EVALUATIONS"), may show the cookie banner,
+   * then hydrates the Sign In form. That splash duration is variable, so
+   * the ready wait uses an explicit timeout instead of the shorter global
+   * actionTimeout. One reload retry recovers from a stuck splash shell.
+   */
   async open() {
-    await this.goto('/SignIn');
-    await this.dismissCookieBannerIfPresent();
-    await this.waitForVisible(this.emailInput);
-    await expect(this.signInHeading).toBeVisible();
+    let lastError;
+
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      try {
+        if (attempt === 1) {
+          await this.goto('/SignIn');
+        } else {
+          await this.page.reload({ waitUntil: 'commit' });
+        }
+
+        // Ready signal for this SPA route (not domcontentloaded/load)
+        await this.emailInput.waitFor({ state: 'visible', timeout: 30_000 });
+        await this.dismissCookieBannerIfPresent();
+        await expect(this.signInHeading).toBeVisible();
+        return;
+      } catch (error) {
+        lastError = error;
+        if (attempt === 2) {
+          throw lastError;
+        }
+      }
+    }
   }
 
   async fillEmail(email) {

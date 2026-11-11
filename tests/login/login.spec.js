@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { LoginPage } = require('../../pages/LoginPage');
+const { DashboardPage } = require('../../pages/DashboardPage');
 const {
   getValidLoginCredentials,
   hasValidLoginCredentials,
@@ -8,9 +9,12 @@ const {
 test.describe('Login module', () => {
   /** @type {LoginPage} */
   let loginPage;
+  /** @type {DashboardPage} */
+  let dashboardPage;
 
   test.beforeEach(async ({ page }) => {
     loginPage = new LoginPage(page);
+    dashboardPage = new DashboardPage(page);
     await loginPage.open();
   });
 
@@ -25,7 +29,8 @@ test.describe('Login module', () => {
     const { email, password } = getValidLoginCredentials();
     await loginPage.login(email, password);
 
-    await expect(page).not.toHaveURL(/\/SignIn/i);
+    // Observed live redirect after successful sign-in
+    await expect(page).toHaveURL(/\/traderdashboard/i);
     await expect(loginPage.invalidCredentialsError).toHaveCount(0);
   });
 
@@ -106,5 +111,49 @@ test.describe('Login module', () => {
     await expect(
       page.getByRole('heading', { name: 'Forgot password', level: 2 })
     ).toBeVisible();
+  });
+
+  test('FUN-009: Logout ends session and shows Sign In; back does not reopen dashboard', async ({
+    page,
+  }) => {
+    test.skip(
+      !hasValidLoginCredentials(),
+      'Set LOGIN_EMAIL and LOGIN_PASSWORD in .env to run FUN-009'
+    );
+
+    const { email, password } = getValidLoginCredentials();
+    await loginPage.login(email, password);
+    await dashboardPage.expectLoaded();
+
+    await dashboardPage.signOut();
+    await loginPage.expectOnSignInPage();
+
+    await page.goBack();
+    await loginPage.expectOnSignInPage();
+    await expect(dashboardPage.accountOverviewLink).toHaveCount(0);
+  });
+
+  test('NEG-054: Browser back after logout cannot open protected pages', async ({
+    page,
+  }) => {
+    test.skip(
+      !hasValidLoginCredentials(),
+      'Set LOGIN_EMAIL and LOGIN_PASSWORD in .env to run NEG-054'
+    );
+
+    const { email, password } = getValidLoginCredentials();
+    await loginPage.login(email, password);
+    await dashboardPage.expectLoaded();
+
+    await dashboardPage.signOut();
+    await loginPage.expectOnSignInPage();
+
+    await page.goBack();
+    await loginPage.expectOnSignInPage();
+
+    // Direct protected URL after logout redirects to Sign In (observed)
+    await page.goto('/traderdashboard', { waitUntil: 'commit' });
+    await loginPage.expectOnSignInPage();
+    await expect(dashboardPage.accountOverviewLink).toHaveCount(0);
   });
 });
