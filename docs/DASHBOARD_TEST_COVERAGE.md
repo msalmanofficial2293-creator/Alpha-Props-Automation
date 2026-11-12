@@ -1,0 +1,109 @@
+# Dashboard Test Coverage
+
+**Module:** Account Overview (`/traderdashboard`)  
+**Basis:** Live feature inventory + `AlphaProps_Test_Cases.xlsx`  
+**Rules:** Only map cases to verified UI/behavior. Do not invent expected results.
+
+---
+
+## 1. Excel cases mapped to Dashboard
+
+| TC ID | Excel scenario | Live fit | Coverage status | Priority |
+|-------|----------------|----------|-----------------|----------|
+| FUN-028 | Dashboard loads with active account (balance, equity, profit, drawdown, status) | Strong — Equity/Balance/Open P&L + status chips | **Gap (not automated)** | Critical |
+| FUN-029 | Evaluation progress tracker | Strong — Challenge progress | **Gap** | Critical |
+| FUN-030 | Multiple accounts listing | Strong — account switcher lists multiple accounts | **Gap** | High |
+| FUN-031 | Rule display (drawdown, daily loss, target) | Strong — Rule headroom section | **Gap** | Critical |
+| FUN-032 | Trade history / statistics | Partial — Overview shows stats; full trade history may live under Orders/Terminal | **Partial gap** | High |
+| FUN-033 | Platform credentials display and copy | Partial — credentials displayed; copy control **not observed** | **Partial / blocked until copy UX confirmed** | High |
+| NEG-048 | Access dashboard without login | Candidate — short anon probe inconclusive | **Gap (retest required)** | Critical |
+| NEG-049 | Access another user’s account data | Not exercised (safety) | **Plan only / authZ later** | Critical |
+| NEG-050 | Failed account actions blocked | Dashboard shows Failed state; action blocking primarily on Trading | **Related gap** | High |
+
+---
+
+## 2. Recommended Dashboard test cases (from verified UI)
+
+### Critical
+
+| ID (proposed) | Type | Scenario | Expected (based on observation) |
+|---------------|------|----------|----------------------------------|
+| DASH-001 | Functional | Authenticated user opens `/traderdashboard` | Overview loads; key sections visible |
+| DASH-002 | Functional | Equity block renders | `EQUITY (LIVE)`, `BALANCE`, `OPEN P&L`, `FROM START` visible |
+| DASH-003 | Functional | Rule headroom renders | Profit target, daily loss, max drawdown, trading days visible |
+| DASH-004 | Functional | Challenge progress renders | Evaluation / Funded progress UI visible |
+| DASH-005 | Functional | Failed account status visible | Failed / Challenge failed messaging visible for failed account |
+| DASH-006 | Negative / Auth | Unauthenticated access to `/traderdashboard` | Must retest; expect redirect/guard to Sign In (confirm before locking assertion) |
+
+### High
+
+| ID (proposed) | Type | Scenario | Expected |
+|---------------|------|----------|----------|
+| DASH-007 | Functional | Trade stats visible | TRADES, WIN RATE, AVG RR, closed trades / win-loss visible |
+| DASH-008 | Functional | Trade quality visible | Profit factor and related averages visible |
+| DASH-009 | Functional | Account credentials block visible | PLATFORM, LOGIN, SERVER, CHALLENGE, ACCOUNT SIZE, STARTED visible |
+| DASH-010 | Functional | Account switcher opens | Multiple accounts listed |
+| DASH-011 | Functional | Notifications panel opens | Notifications list/unread content visible; View All available |
+| DASH-012 | Navigation | Open terminal from Overview | Navigates to Trading Terminal route |
+
+### Medium
+
+| ID (proposed) | Type | Scenario | Expected |
+|---------------|------|----------|----------|
+| DASH-013 | Navigation | Sidebar Account Overview active/highlight | Overview route retained |
+| DASH-014 | Navigation | Buy Challenge from sidebar | Opens checkout/challenge entry route |
+| DASH-015 | UI | Collapse sidebar | Sidebar collapses/expands without breaking Overview |
+| DASH-016 | UI | Trading calendar visible | Month grid rendered |
+| DASH-017 | UI | Symbols traded visible | Instrument breakdown rendered |
+| DASH-018 | API/UI sync | Summary/analytics requests succeed while Overview loads | Key sections populate (no persistent empty shell) |
+
+### Low
+
+| ID (proposed) | Type | Scenario | Expected |
+|---------------|------|----------|----------|
+| DASH-019 | UI | Chat toggle visible on Overview | Chat control present |
+| DASH-020 | Responsive | Overview usable at common desktop widths | No critical overlap of metric sections |
+
+---
+
+## 3. Coverage gaps vs Excel
+
+| Gap | Detail | Action |
+|-----|--------|--------|
+| No Dashboard automation yet | Login/Signup exist; Dashboard specs not created | Implement after approval |
+| FUN-033 copy action | Credentials shown; copy control not found | Confirm with product/UI before scripting copy |
+| FUN-032 full history | Stats on Overview; order/trade lists elsewhere | Cover stats on Dashboard; history under Orders/Terminal later |
+| NEG-048 inconclusive | Anon probe did not clearly hit Sign In quickly | Dedicated auth-guard retest |
+| NEG-049 IDOR | Not explored | Separate security/authZ pass with safe fixtures |
+| Empty-state Overview | Current user has data/failed state | Need alternate account for empty-state if required |
+
+---
+
+## 4. Out of scope for Dashboard suite
+
+- Placing trades / New Order flows (Trading module; irreversible risk)
+- Payment / checkout completion
+- Email OTP / Priyo Mail (postponed)
+- Changing password or KYC uploads (Settings/Profile modules)
+- Modifying Login/Signup completed suites
+
+---
+
+## 5. Suggested automation artifacts (not created yet)
+
+| Artifact | Purpose |
+|----------|---------|
+| `pages/DashboardPage.js` (extend existing) | Locators/actions for Overview sections |
+| `tests/dashboard/dashboard.spec.js` | Dashboard functional/negative/UI tests |
+| `fixtures/auth.fixture.js` | Reuse logged-in storage; keep Login specs unchanged |
+
+---
+
+## 6. Current automation baseline
+
+| Area | Status |
+|------|--------|
+| Login module | Completed (keep unchanged) |
+| Signup module (non-OTP) | Completed (keep unchanged) |
+| Dashboard module | Documented only — **not automated yet** |
+| Email OTP | Postponed |

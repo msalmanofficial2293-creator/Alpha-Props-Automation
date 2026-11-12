@@ -1,6 +1,7 @@
 require('dotenv').config({ quiet: true });
 const { chromium } = require('@playwright/test');
 const fs = require('fs');
+const path = require('path');
 
 function redact(text) {
   return String(text || '')
@@ -16,7 +17,10 @@ function redact(text) {
     process.exit(1);
   }
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({
+    headless: true,
+    args: process.env.CI ? ['--disable-dev-shm-usage'] : [],
+  });
   const page = await (await browser.newContext()).newPage();
   const report = {
     loginLandingUrl: null,
@@ -115,11 +119,7 @@ function redact(text) {
         waitUntil: 'commit',
         timeout: 30000,
       });
-      // wait for either content or splash end
-      await Promise.race([
-        page.waitForTimeout(2500),
-        page.locator('body').waitFor({ state: 'visible' }),
-      ]);
+      await page.locator('body').waitFor({ state: 'visible', timeout: 15000 });
       await page.waitForTimeout(1500);
 
       const info = await page.evaluate(() => {
@@ -234,7 +234,12 @@ function redact(text) {
     })
     .slice(0, 120);
 
-  fs.writeFileSync('test-results/app-exploration.json', JSON.stringify(report, null, 2));
+  const outDir = path.join(process.cwd(), 'test-results');
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(outDir, 'app-exploration.json'),
+    JSON.stringify(report, null, 2)
+  );
   console.log(
     JSON.stringify(
       {

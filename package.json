@@ -6,7 +6,10 @@
   "scripts": {
     "test": "playwright test",
     "test:login": "playwright test tests/login",
+    "test:signup": "playwright test tests/signup",
     "test:headed": "playwright test --headed",
+    "explore:app": "node tmp-explore-app.js",
+    "explore:checkout": "node tmp-explore-checkout-safe.js",
     "report": "playwright show-report"
   },
   "keywords": [],

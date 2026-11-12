@@ -10,7 +10,15 @@ function redact(t) {
 (async () => {
   const email = process.env.LOGIN_EMAIL;
   const password = process.env.LOGIN_PASSWORD;
-  const browser = await chromium.launch();
+  if (!email || !password) {
+    console.log(JSON.stringify({ error: 'LOGIN_EMAIL/LOGIN_PASSWORD missing' }));
+    process.exit(1);
+  }
+
+  const browser = await chromium.launch({
+    headless: true,
+    args: process.env.CI ? ['--disable-dev-shm-usage'] : [],
+  });
   const page = await (await browser.newContext()).newPage();
 
   await page.goto('https://app.alpha-props.com/SignIn', { waitUntil: 'commit' });
@@ -28,6 +36,7 @@ function redact(t) {
   await page.goto('https://app.alpha-props.com/traderdashboard/checkout', {
     waitUntil: 'commit',
   });
+  await page.locator('body').waitFor({ state: 'visible', timeout: 15000 });
   await page.waitForTimeout(3500);
   const checkout = await page.evaluate(() => ({
     url: location.href,
@@ -53,10 +62,12 @@ function redact(t) {
     state: 'visible',
     timeout: 30000,
   });
+  // Close any leftover overlays before interacting with header chrome
+  await page.keyboard.press('Escape').catch(() => {});
   const notifBtn = page.locator('button.relative.shrink-0').filter({ hasText: /^\d+$/ }).first();
   let notifications = null;
   if (await notifBtn.isVisible().catch(() => false)) {
-    await notifBtn.click();
+    await notifBtn.click({ force: true, timeout: 10000 });
     await page.waitForTimeout(1000);
     notifications = await page.evaluate(() => {
       const panels = [...document.querySelectorAll('div')].filter((d) => {
@@ -79,12 +90,14 @@ function redact(t) {
           }
         : { text: document.body.innerText.slice(0, 500), buttons: [] };
     });
+    await page.keyboard.press('Escape').catch(() => {});
   }
 
   // Orders with longer wait
   await page.goto('https://app.alpha-props.com/traderdashboard/orders', {
     waitUntil: 'commit',
   });
+  await page.locator('body').waitFor({ state: 'visible', timeout: 15000 });
   await page.waitForTimeout(4000);
   const orders = await page.evaluate(() => ({
     url: location.href,
@@ -104,10 +117,11 @@ function redact(t) {
     state: 'visible',
     timeout: 30000,
   });
+  await page.keyboard.press('Escape').catch(() => {});
   const acctBtn = page.locator('button').filter({ hasText: 'Account #' }).first();
   let accounts = null;
   if (await acctBtn.isVisible().catch(() => false)) {
-    await acctBtn.click();
+    await acctBtn.click({ force: true, timeout: 10000 });
     await page.waitForTimeout(1000);
     accounts = await page.evaluate(() => ({
       bodySnippet: document.body.innerText.slice(0, 1200),
