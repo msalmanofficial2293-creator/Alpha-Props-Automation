@@ -40,5 +40,23 @@ test.describe('Dashboard module', () => {
     await expect(page).toHaveURL(/\/traderdashboard/i);
     await dashboardPage.expectActiveAccountOverviewVisible();
   });
+
+  test('FUN-031: Rule display shows drawdown, daily loss, and profit target', async ({
+    page,
+  }) => {
+    test.skip(
+      !hasValidLoginCredentials(),
+      'Set LOGIN_EMAIL and LOGIN_PASSWORD in .env to run FUN-031'
+    );
+
+    const { email, password } = getValidLoginCredentials();
+
+    // Excel steps: 1. Open account details (Overview after login)
+    await loginPage.open();
+    await loginPage.login(email, password);
+
+    await expect(page).toHaveURL(/\/traderdashboard/i);
+    await dashboardPage.expectRuleDisplayVisible();
+  });
 });
 

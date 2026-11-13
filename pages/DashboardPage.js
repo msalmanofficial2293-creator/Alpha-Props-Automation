@@ -24,6 +24,17 @@ class DashboardPage extends BasePage {
     // Account status messaging observed on Overview for the test evaluation account
     this.challengeFailedStatus = page.getByText('Challenge failed', { exact: true });
     this.failedStatusChip = page.getByText('Failed', { exact: true }).first();
+
+    // FUN-031 Rule headroom (verified on Failed-account Overview; DOM textContent casing)
+    this.ruleHeadroomHeading = page.getByRole('heading', {
+      name: 'Rule headroom',
+      level: 2,
+    });
+    this.profitTargetLabel = page.getByText('Profit target', { exact: true });
+    this.dailyLossLabel = page.getByText('Daily loss', { exact: true });
+    // Max drawdown reuses this.maxDrawdownLabel
+    this.profitTargetValue = page.getByText(/Target\s+\d+(\.\d+)?%/);
+    this.ruleLimitOfValue = page.getByText(/of\s+\d+(\.\d+)?%/);
   }
 
   async expectLoaded() {
@@ -50,12 +61,30 @@ class DashboardPage extends BasePage {
     await expect(this.failedStatusChip).toBeVisible();
   }
 
+  /**
+   * FUN-031: Rule display — drawdown, daily loss, and profit target.
+   * Verified visible on Failed-account Overview under Rule headroom.
+   * Asserts labels plus displayed percent structures (plan limits), not invented numbers.
+   */
+  async expectRuleDisplayVisible() {
+    await this.expectLoaded();
+
+    await expect(this.ruleHeadroomHeading).toBeVisible();
+    await expect(this.profitTargetLabel).toBeVisible();
+    await expect(this.dailyLossLabel).toBeVisible();
+    await expect(this.maxDrawdownLabel).toBeVisible();
+
+    // Values accompanying the rules (observed: "Target 9%", "of 4.50%", "of 10.00%")
+    await expect(this.profitTargetValue).toBeVisible();
+    await expect(this.ruleLimitOfValue.first()).toBeVisible();
+  }
+
   async openUserMenu() {
     await this.userMenuTrigger.click();
     await this.signOutButton.waitFor({ state: 'visible' });
   }
 
-  async signOut() {
+    async signOut() {
     await this.openUserMenu();
     await this.signOutButton.click();
   }
