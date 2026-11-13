@@ -2,7 +2,7 @@
 
 **Project workspace:** `D:\Automation Scripts\Alpha-Props`  
 **Application:** https://app.alpha-props.com  
-**Last updated focus:** Dashboard exploration complete; remaining modules pending deep inventory  
+**Last updated focus:** FUN-028 implemented but **Blocked / Pending UI availability** (active-account dashboard not accessible)  
 
 ---
 
@@ -11,6 +11,7 @@
 | Order | Workstream | Status |
 |------:|------------|--------|
 | 1 | **Dashboard exploration + documentation** | Completed (this docs set) |
+| 1a | **FUN-028 Dashboard active-account load** | **Blocked / Pending UI availability** — test kept in suite with `test.skip`; reactivate when active-account dashboard data/UI is accessible |
 | 2 | Remaining authenticated modules exploration | Pending |
 | 3 | Email OTP / Priyo Mail automation | **Postponed until further notice** |
 
@@ -32,6 +33,7 @@
 | Signup automation (non-OTP negatives/UI) | Implemented & passing |
 | Dashboard live exploration | Completed |
 | Dashboard docs | `DASHBOARD_FEATURE_INVENTORY.md`, `DASHBOARD_TEST_COVERAGE.md` |
+| FUN-028 automation | Implemented in `tests/dashboard/dashboard.spec.js`; **skipped** — Blocked / Pending UI availability |
 
 ---
 
@@ -40,8 +42,8 @@
 ### Phase A — Dashboard (next implementation candidate)
 
 1. Approve Dashboard inventory/coverage docs.  
-2. Extend `DashboardPage` + add `tests/dashboard/` specs from verified sections only.  
-3. Include failed-state visibility, metrics sections, account switcher, notifications open.  
+2. **FUN-028** — implemented; currently **Blocked / Pending UI availability** (skipped). Do not delete; reactivate when active-account dashboard is available.  
+3. Do not implement FUN-029 / FUN-031 / other Dashboard cases until FUN-028 is unblocked or explicitly approved.  
 4. Retest unauthenticated `/traderdashboard` guard (NEG-048 candidate).  
 5. Defer credential copy until a copy control is verified.
 

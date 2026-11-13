@@ -10,7 +10,7 @@
 
 | TC ID | Excel scenario | Live fit | Coverage status | Priority |
 |-------|----------------|----------|-----------------|----------|
-| FUN-028 | Dashboard loads with active account (balance, equity, profit, drawdown, status) | Strong — Equity/Balance/Open P&L + status chips | **Gap (not automated)** | Critical |
+| FUN-028 | Dashboard loads with active account (balance, equity, profit, drawdown, status) | Strong — Equity/Balance/Open P&L + status chips | **Blocked / Pending UI availability** — implemented in `tests/dashboard/dashboard.spec.js` but skipped (`test.skip`) until active-account dashboard data/UI is accessible | Critical |
 | FUN-029 | Evaluation progress tracker | Strong — Challenge progress | **Gap** | Critical |
 | FUN-030 | Multiple accounts listing | Strong — account switcher lists multiple accounts | **Gap** | High |
 | FUN-031 | Rule display (drawdown, daily loss, target) | Strong — Rule headroom section | **Gap** | Critical |
@@ -70,7 +70,7 @@
 
 | Gap | Detail | Action |
 |-----|--------|--------|
-| No Dashboard automation yet | Login/Signup exist; Dashboard specs not created | Implement after approval |
+| FUN-028 blocked | Active-account dashboard data/UI not accessible; test skipped in place | Reactivate FUN-028 when active account is available |
 | FUN-033 copy action | Credentials shown; copy control not found | Confirm with product/UI before scripting copy |
 | FUN-032 full history | Stats on Overview; order/trade lists elsewhere | Cover stats on Dashboard; history under Orders/Terminal later |
 | NEG-048 inconclusive | Anon probe did not clearly hit Sign In quickly | Dedicated auth-guard retest |
@@ -105,5 +105,5 @@
 |------|--------|
 | Login module | Completed (keep unchanged) |
 | Signup module (non-OTP) | Completed (keep unchanged) |
-| Dashboard module | Documented only — **not automated yet** |
+| Dashboard module | FUN-028 implemented but **Blocked / Pending UI availability** (skipped until active-account dashboard is accessible); no other Dashboard cases yet |
 | Email OTP | Postponed |

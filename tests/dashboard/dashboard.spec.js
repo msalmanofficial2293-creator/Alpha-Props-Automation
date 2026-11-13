@@ -1,0 +1,44 @@
+const { test, expect } = require('@playwright/test');
+const { LoginPage } = require('../../pages/LoginPage');
+const { DashboardPage } = require('../../pages/DashboardPage');
+const {
+  getValidLoginCredentials,
+  hasValidLoginCredentials,
+} = require('../../utils/env');
+
+test.describe('Dashboard module', () => {
+  /** @type {LoginPage} */
+  let loginPage;
+  /** @type {DashboardPage} */
+  let dashboardPage;
+
+  test.beforeEach(async ({ page }) => {
+    loginPage = new LoginPage(page);
+    dashboardPage = new DashboardPage(page);
+  });
+
+  test('FUN-028: Dashboard loads with active account showing balance, equity, profit, drawdown and status', async ({
+    page,
+  }) => {
+    // Temporary block: reactivate when an active-account dashboard is available.
+    test.skip(
+      true,
+      'Blocked — active account dashboard data/UI is currently unavailable.'
+    );
+
+    test.skip(
+      !hasValidLoginCredentials(),
+      'Set LOGIN_EMAIL and LOGIN_PASSWORD in .env to run FUN-028'
+    );
+
+    const { email, password } = getValidLoginCredentials();
+
+    // Excel steps: 1. Login | 2. Open dashboard
+    await loginPage.open();
+    await loginPage.login(email, password);
+
+    await expect(page).toHaveURL(/\/traderdashboard/i);
+    await dashboardPage.expectActiveAccountOverviewVisible();
+  });
+});
+
