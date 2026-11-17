@@ -14,7 +14,7 @@
 | FUN-029 | Evaluation progress tracker | Strong — Challenge progress | **Gap** | Critical |
 | FUN-030 | Multiple accounts listing | Strong — account switcher lists multiple accounts | **Gap** | High |
 | FUN-031 | Rule display (drawdown, daily loss, target) | Strong — Rule headroom section | **Gap** | Critical |
-| FUN-032 | Trade history / statistics | Partial — Overview shows stats; full trade history may live under Orders/Terminal | **Partial gap** | High |
+| FUN-032 | Trade history / statistics | Partial — Overview shows stats; full trade history may live under Orders/Terminal | **Covered (Overview stats)** — `expectTradeStatisticsVisible()` in dashboard suite; full order/trade history deferred | High |
 | FUN-033 | Platform credentials display and copy | Partial — credentials displayed; copy control **not observed** | **Partial / blocked until copy UX confirmed** | High |
 | NEG-048 | Access dashboard without login | Candidate — short anon probe inconclusive | **Gap (retest required)** | Critical |
 | NEG-049 | Access another user’s account data | Not exercised (safety) | **Plan only / authZ later** | Critical |

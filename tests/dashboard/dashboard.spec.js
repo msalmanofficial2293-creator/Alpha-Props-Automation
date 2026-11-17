@@ -58,5 +58,23 @@ test.describe('Dashboard module', () => {
     await expect(page).toHaveURL(/\/traderdashboard/i);
     await dashboardPage.expectRuleDisplayVisible();
   });
+
+  test('FUN-032: Trade statistics show trades, win rate, and P&L related metrics', async ({
+    page,
+  }) => {
+    test.skip(
+      !hasValidLoginCredentials(),
+      'Set LOGIN_EMAIL and LOGIN_PASSWORD in .env to run FUN-032'
+    );
+
+    const { email, password } = getValidLoginCredentials();
+
+    // Excel steps: 1. Open stats page (Account Overview trade statistics)
+    await loginPage.open();
+    await loginPage.login(email, password);
+
+    await expect(page).toHaveURL(/\/traderdashboard/i);
+    await dashboardPage.expectTradeStatisticsVisible();
+  });
 });
 

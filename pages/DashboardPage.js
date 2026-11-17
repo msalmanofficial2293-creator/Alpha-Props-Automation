@@ -35,6 +35,28 @@ class DashboardPage extends BasePage {
     // Max drawdown reuses this.maxDrawdownLabel
     this.profitTargetValue = page.getByText(/Target\s+\d+(\.\d+)?%/);
     this.ruleLimitOfValue = page.getByText(/of\s+\d+(\.\d+)?%/);
+
+    // FUN-032 Trade statistics on Overview (verified a11y/DOM textContent on Failed account)
+    this.dailyPnlHeading = page.getByRole('heading', { name: 'Daily P&L', level: 2 });
+    this.winLossSplitHeading = page.getByRole('heading', {
+      name: 'Win / loss split',
+      level: 2,
+    });
+    this.tradeQualityHeading = page.getByRole('heading', {
+      name: 'Trade quality',
+      level: 2,
+    });
+    this.symbolsTradedHeading = page.getByRole('heading', {
+      name: 'Symbols traded',
+      level: 2,
+    });
+    this.tradesLabel = page.getByText('Trades', { exact: true }).last();
+    this.winRateLabel = page.getByText('Win rate', { exact: true });
+    this.avgRrLabel = page.getByText('Avg RR', { exact: true });
+    this.closedTradesLabel = page.getByText('Closed trades', { exact: true });
+    this.profitFactorLabel = page.getByText('Profit factor', { exact: true });
+    // DOM textContent (CSS may render as OPEN P&L)
+    this.openPnlStatLabel = page.getByText('Open P&L', { exact: true });
   }
 
   async expectLoaded() {
@@ -79,12 +101,34 @@ class DashboardPage extends BasePage {
     await expect(this.ruleLimitOfValue.first()).toBeVisible();
   }
 
+  /**
+   * FUN-032: Trade history / statistics on Account Overview.
+   * Asserts verified Overview stats labels (trades, win rate, P&L-related blocks).
+   * Does not invent platform-matched dollar/P&L figures.
+   */
+  async expectTradeStatisticsVisible() {
+    await this.expectLoaded();
+
+    await expect(this.tradesLabel).toBeVisible();
+    await expect(this.winRateLabel).toBeVisible();
+    await expect(this.avgRrLabel).toBeVisible();
+    await expect(this.closedTradesLabel).toBeVisible();
+    await expect(this.winLossSplitHeading).toBeVisible();
+
+    // P/L-related statistics verified on Overview
+    await expect(this.openPnlStatLabel).toBeVisible();
+    await expect(this.dailyPnlHeading).toBeVisible();
+    await expect(this.tradeQualityHeading).toBeVisible();
+    await expect(this.profitFactorLabel).toBeVisible();
+    await expect(this.symbolsTradedHeading).toBeVisible();
+  }
+
   async openUserMenu() {
     await this.userMenuTrigger.click();
     await this.signOutButton.waitFor({ state: 'visible' });
   }
 
-    async signOut() {
+  async signOut() {
     await this.openUserMenu();
     await this.signOutButton.click();
   }
