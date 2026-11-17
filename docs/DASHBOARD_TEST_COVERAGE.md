@@ -13,9 +13,9 @@
 | FUN-028 | Dashboard loads with active account (balance, equity, profit, drawdown, status) | Strong — Equity/Balance/Open P&L + status chips | **Blocked / Pending UI availability** — implemented in `tests/dashboard/dashboard.spec.js` but skipped (`test.skip`) until active-account dashboard data/UI is accessible | Critical |
 | FUN-029 | Evaluation progress tracker | Strong — Challenge progress | **Gap** | Critical |
 | FUN-030 | Multiple accounts listing | Strong — account switcher lists multiple accounts | **Gap** | High |
-| FUN-031 | Rule display (drawdown, daily loss, target) | Strong — Rule headroom section | **Gap** | Critical |
+| FUN-031 | Rule display (drawdown, daily loss, target) | Strong — Rule headroom section | **Covered** — `expectRuleDisplayVisible()` in dashboard suite | Critical |
 | FUN-032 | Trade history / statistics | Partial — Overview shows stats; full trade history may live under Orders/Terminal | **Covered (Overview stats)** — `expectTradeStatisticsVisible()` in dashboard suite; full order/trade history deferred | High |
-| FUN-033 | Platform credentials display and copy | Partial — Overview shows Platform/Login/Server; **no Password**; **no credential copy** (live re-verified) | **Blocked / skipped** — display asserted; copy step skipped until Password + copy UX exists | High |
+| FUN-033 | Platform credentials display and copy | Partial — Overview shows Platform/Login/Server; **no Password**; **no credential copy** (live re-verified) | **Split** — `FUN-033: Platform credentials display` (runs); `FUN-033: Platform credentials copy` (skipped until Password + copy UX) | High |
 | NEG-048 | Access dashboard without login | Candidate — short anon probe inconclusive | **Gap (retest required)** | Critical |
 | NEG-049 | Access another user’s account data | Not exercised (safety) | **Plan only / authZ later** | Critical |
 | NEG-050 | Failed account actions blocked | Dashboard shows Failed state; action blocking primarily on Trading | **Related gap** | High |
