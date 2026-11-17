@@ -76,5 +76,33 @@ test.describe('Dashboard module', () => {
     await expect(page).toHaveURL(/\/traderdashboard/i);
     await dashboardPage.expectTradeStatisticsVisible();
   });
+
+  test('FUN-033: Platform credentials display and copy', async ({ page }) => {
+    test.skip(
+      !hasValidLoginCredentials(),
+      'Set LOGIN_EMAIL and LOGIN_PASSWORD in .env to run FUN-033'
+    );
+
+    const { email, password } = getValidLoginCredentials();
+
+    // Excel steps: 1. Open credentials | 2. Click copy
+    // Expected: Correct login/server/password copied
+    await loginPage.open();
+    await loginPage.login(email, password);
+
+    await expect(page).toHaveURL(/\/traderdashboard/i);
+    // Step 1 — credentials block is on Account Overview (verified live)
+    await dashboardPage.expectPlatformCredentialsDisplayed();
+
+    // Step 2 — only run copy assertions when Password + row copy controls exist
+    const canCopyCredentials =
+      await dashboardPage.hasCredentialPasswordAndCopyControls();
+    test.skip(
+      !canCopyCredentials,
+      'Blocked — live Account credentials show Platform/Login/Server only; Password field and per-field copy controls are not available (cannot assert clipboard copy).'
+    );
+
+    await dashboardPage.expectCredentialCopiesMatchDisplayedValues();
+  });
 });
 

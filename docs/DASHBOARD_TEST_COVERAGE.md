@@ -15,7 +15,7 @@
 | FUN-030 | Multiple accounts listing | Strong — account switcher lists multiple accounts | **Gap** | High |
 | FUN-031 | Rule display (drawdown, daily loss, target) | Strong — Rule headroom section | **Gap** | Critical |
 | FUN-032 | Trade history / statistics | Partial — Overview shows stats; full trade history may live under Orders/Terminal | **Covered (Overview stats)** — `expectTradeStatisticsVisible()` in dashboard suite; full order/trade history deferred | High |
-| FUN-033 | Platform credentials display and copy | Partial — credentials displayed; copy control **not observed** | **Partial / blocked until copy UX confirmed** | High |
+| FUN-033 | Platform credentials display and copy | Partial — Overview shows Platform/Login/Server; **no Password**; **no credential copy** (live re-verified) | **Blocked / skipped** — display asserted; copy step skipped until Password + copy UX exists | High |
 | NEG-048 | Access dashboard without login | Candidate — short anon probe inconclusive | **Gap (retest required)** | Critical |
 | NEG-049 | Access another user’s account data | Not exercised (safety) | **Plan only / authZ later** | Critical |
 | NEG-050 | Failed account actions blocked | Dashboard shows Failed state; action blocking primarily on Trading | **Related gap** | High |
@@ -71,7 +71,7 @@
 | Gap | Detail | Action |
 |-----|--------|--------|
 | FUN-028 blocked | Active-account dashboard data/UI not accessible; test skipped in place | Reactivate FUN-028 when active account is available |
-| FUN-033 copy action | Credentials shown; copy control not found | Confirm with product/UI before scripting copy |
+| FUN-033 copy action | Platform/Login/Server shown; Password + credential copy not found (Settings = profile password change; Terminal copy = Copy Trading rule) | Re-enable FUN-033 copy assertions when Password + clipboard controls appear |
 | FUN-032 full history | Stats on Overview; order/trade lists elsewhere | Cover stats on Dashboard; history under Orders/Terminal later |
 | NEG-048 inconclusive | Anon probe did not clearly hit Sign In quickly | Dedicated auth-guard retest |
 | NEG-049 IDOR | Not explored | Separate security/authZ pass with safe fixtures |
