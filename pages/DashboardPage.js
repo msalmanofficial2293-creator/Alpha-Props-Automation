@@ -68,6 +68,18 @@ class DashboardPage extends BasePage {
     this.serverCredentialLabel = page.getByText('Server', { exact: true });
     // Password / copy: re-checked live; Overview currently has neither
     this.passwordCredentialLabel = page.getByText('Password', { exact: true });
+
+    // FUN-029 Challenge / evaluation progress (verified on Overview Challenge progress)
+    this.challengeProgressHeading = page.getByRole('heading', {
+      name: 'Challenge progress',
+      level: 2,
+    });
+    this.evaluationStageLabel = page.getByText('Evaluation', { exact: true });
+    this.fundedStageLabel = page.getByText('Funded', { exact: true });
+    this.youAreHereLabel = page.getByText('You are here', { exact: true });
+    this.nextStageLabel = page.getByText('Next stage', { exact: true });
+    // Profit-target progress % shown in Rule headroom (same Overview / platform data)
+    this.profitTargetProgressPercent = page.getByText(/^\d+(\.\d+)?%$/).first();
   }
 
   async expectLoaded() {
@@ -92,6 +104,27 @@ class DashboardPage extends BasePage {
     // Status: Overview shows challenge-failed messaging and Failed chip for this account
     await expect(this.challengeFailedStatus).toBeVisible();
     await expect(this.failedStatusChip).toBeVisible();
+  }
+
+  /**
+   * FUN-029: Evaluation progress tracker on Account Overview.
+   * Excel: open evaluation → profit target progress % matches platform data.
+   * Asserts Challenge progress stages plus a displayed progress % and Target N%
+   * from the same Overview (Rule headroom). Does not invent or hardcode percents.
+   */
+  async expectEvaluationProgressTrackerVisible() {
+    await this.expectLoaded();
+
+    await expect(this.challengeProgressHeading).toBeVisible();
+    await expect(this.evaluationStageLabel).toBeVisible();
+    await expect(this.fundedStageLabel).toBeVisible();
+    await expect(this.youAreHereLabel).toBeVisible();
+    await expect(this.nextStageLabel).toBeVisible();
+
+    // Platform profit-target progress on the same Overview (Rule headroom)
+    await expect(this.profitTargetLabel).toBeVisible();
+    await expect(this.profitTargetValue).toBeVisible();
+    await expect(this.profitTargetProgressPercent).toBeVisible();
   }
 
   /**

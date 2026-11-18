@@ -11,7 +11,7 @@
 | TC ID | Excel scenario | Live fit | Coverage status | Priority |
 |-------|----------------|----------|-----------------|----------|
 | FUN-028 | Dashboard loads with active account (balance, equity, profit, drawdown, status) | Strong — Equity/Balance/Open P&L + status chips | **Blocked / Pending UI availability** — implemented in `tests/dashboard/dashboard.spec.js` but skipped (`test.skip`) until active-account dashboard data/UI is accessible | Critical |
-| FUN-029 | Evaluation progress tracker | Strong — Challenge progress | **Gap** | Critical |
+| FUN-029 | Evaluation progress tracker | Strong — Challenge progress + Rule headroom profit target % | **Covered** — `expectEvaluationProgressTrackerVisible()` (stages + progress % / Target N%; no hardcoded %) | Critical |
 | FUN-030 | Multiple accounts listing | Strong — account switcher lists multiple accounts | **Gap** | High |
 | FUN-031 | Rule display (drawdown, daily loss, target) | Strong — Rule headroom section | **Covered** — `expectRuleDisplayVisible()` in dashboard suite | Critical |
 | FUN-032 | Trade history / statistics | Partial — Overview shows stats; full trade history may live under Orders/Terminal | **Covered (Overview stats)** — `expectTradeStatisticsVisible()` in dashboard suite; full order/trade history deferred | High |

@@ -41,6 +41,24 @@ test.describe('Dashboard module', () => {
     await dashboardPage.expectActiveAccountOverviewVisible();
   });
 
+  test('FUN-029: Evaluation progress tracker shows stages and profit target progress', async ({
+    page,
+  }) => {
+    test.skip(
+      !hasValidLoginCredentials(),
+      'Set LOGIN_EMAIL and LOGIN_PASSWORD in .env to run FUN-029'
+    );
+
+    const { email, password } = getValidLoginCredentials();
+
+    // Excel steps: 1. Open active evaluation (Account Overview after login)
+    await loginPage.open();
+    await loginPage.login(email, password);
+
+    await expect(page).toHaveURL(/\/traderdashboard/i);
+    await dashboardPage.expectEvaluationProgressTrackerVisible();
+  });
+
   test('FUN-031: Rule display shows drawdown, daily loss, and profit target', async ({
     page,
   }) => {
