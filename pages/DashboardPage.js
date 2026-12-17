@@ -68,6 +68,46 @@ class DashboardPage extends BasePage {
     this.serverCredentialLabel = page.getByText('Server', { exact: true });
     // Password / copy: re-checked live; Overview currently has neither
     this.passwordCredentialLabel = page.getByText('Password', { exact: true });
+
+    // FUN-029 Challenge / evaluation progress (verified on Overview Challenge progress)
+    this.challengeProgressHeading = page.getByRole('heading', {
+      name: 'Challenge progress',
+      level: 2,
+    });
+    this.evaluationStageLabel = page.getByText('Evaluation', { exact: true });
+    this.fundedStageLabel = page.getByText('Funded', { exact: true });
+    this.youAreHereLabel = page.getByText('You are here', { exact: true });
+    this.nextStageLabel = page.getByText('Next stage', { exact: true });
+    // Profit-target progress % shown in Rule headroom (same Overview / platform data)
+    this.profitTargetProgressPercent = page.getByText(/^\d+(\.\d+)?%$/).first();
+
+    // FUN-030 Account switcher (header control; opens list of trading accounts)
+    this.accountSwitcherTrigger = page.getByRole('button', { name: /Account #/i });
+    this.accountSwitcherAccountButtons = page.getByRole('button', {
+      name: /Account #/i,
+    });
+
+    // FUN-034 Passed status (observe-only; verified against live Passed fixture when available)
+    this.passedStatusText = page.getByText('Passed', { exact: true });
+    this.passedAccountSwitcherTrigger = page.getByRole('button', {
+      name: /Account #.*Passed/i,
+    });
+
+    // FUN-034 Notifications panel (verified live: badge → heading + View All)
+    this.notificationsTrigger = this.accountSwitcherTrigger.locator(
+      'xpath=following::button[1]'
+    );
+    this.notificationsPanelHeading = page.getByRole('heading', {
+      name: 'Notifications',
+      level: 3,
+    });
+    this.viewAllNotificationsLink = page.getByRole('link', {
+      name: 'View All Notifications',
+    });
+    // Pass-related in-app notification copy (assert only after Passed fixture is confirmed)
+    this.evaluationPassNotification = page.getByText(
+      /passed|evaluation pass|profit target (reached|met|hit)|challenge passed/i
+    );
   }
 
   async expectLoaded() {
@@ -92,6 +132,64 @@ class DashboardPage extends BasePage {
     // Status: Overview shows challenge-failed messaging and Failed chip for this account
     await expect(this.challengeFailedStatus).toBeVisible();
     await expect(this.failedStatusChip).toBeVisible();
+  }
+
+  /**
+   * FUN-029: Evaluation progress tracker on Account Overview.
+   * Excel: open evaluation → profit target progress % matches platform data.
+   * Asserts Challenge progress stages plus a displayed progress % and Target N%
+   * from the same Overview (Rule headroom). Does not invent or hardcode percents.
+   */
+  async expectEvaluationProgressTrackerVisible() {
+    await this.expectLoaded();
+
+    await expect(this.challengeProgressHeading).toBeVisible();
+    await expect(this.evaluationStageLabel).toBeVisible();
+    await expect(this.fundedStageLabel).toBeVisible();
+    await expect(this.youAreHereLabel).toBeVisible();
+    await expect(this.nextStageLabel).toBeVisible();
+
+    // Platform profit-target progress on the same Overview (Rule headroom)
+    await expect(this.profitTargetLabel).toBeVisible();
+    await expect(this.profitTargetValue).toBeVisible();
+    await expect(this.profitTargetProgressPercent).toBeVisible();
+  }
+
+  /**
+   * FUN-030: Multiple accounts listing via header account switcher.
+   * Excel: own 2+ evaluations → open dashboard → accounts listed separately with data.
+   * Opens the switcher read-only (does not select another account / no trading).
+   * Asserts 2+ Account # entries each with non-empty listing text (id + metadata).
+   * Returns listed count so the spec can skip when fewer than 2 evaluations exist.
+   */
+  async expectMultipleAccountsListedSeparately() {
+    await this.expectLoaded();
+
+    await expect(this.accountSwitcherTrigger).toBeVisible();
+    await this.accountSwitcherTrigger.click();
+
+    // Wait until the open list exposes more than the header trigger alone when 2+ exist
+    await expect(this.accountSwitcherAccountButtons.first()).toBeVisible();
+
+    const count = await this.accountSwitcherAccountButtons.count();
+    if (count >= 2) {
+      for (let i = 0; i < count; i += 1) {
+        const entry = this.accountSwitcherAccountButtons.nth(i);
+        await expect(entry).toBeVisible();
+        const label = (await entry.innerText()).replace(/\s+/g, ' ').trim();
+        expect(label, 'Account listing should include Account # id').toMatch(
+          /Account #/i
+        );
+        // Platform listing shows size / platform / status text alongside the id
+        expect(
+          label.length,
+          'Account listing should include identifying data beyond the id'
+        ).toBeGreaterThan(12);
+      }
+    }
+
+    await this.page.keyboard.press('Escape').catch(() => {});
+    return count;
   }
 
   /**
@@ -238,6 +336,180 @@ class DashboardPage extends BasePage {
     await this.copyCredentialAndExpectClipboardMatch('Login');
     await this.copyCredentialAndExpectClipboardMatch('Server');
     await this.copyCredentialAndExpectClipboardMatch('Password');
+  }
+
+  /**
+   * FUN-034 readiness: live UI already shows Passed (header Account # … Passed
+   * and/or exact Passed text). Does not invent or force Passed status.
+   */
+  async hasPassedEvaluationStatusVisible() {
+    await this.expectLoaded();
+
+    const switcherLabel = (
+      await this.accountSwitcherTrigger.first().innerText().catch(() => '')
+    )
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (/\bPassed\b/i.test(switcherLabel)) {
+      return true;
+    }
+
+    return this.passedStatusText
+      .first()
+      .isVisible()
+      .catch(() => false);
+  }
+
+  /**
+   * FUN-034 A: Observe-only Passed status + Challenge progress on Overview.
+   * Call only after the Passed fixture login and a live Passed check.
+   */
+  async expectEvaluationPassedStatusVisible() {
+    await this.expectLoaded();
+
+    const hasPassed = await this.hasPassedEvaluationStatusVisible();
+    expect(
+      hasPassed,
+      'Passed evaluation status should be visible on the live Overview'
+    ).toBe(true);
+
+    const passedSwitcherVisible = await this.passedAccountSwitcherTrigger
+      .first()
+      .isVisible()
+      .catch(() => false);
+    if (passedSwitcherVisible) {
+      await expect(this.passedAccountSwitcherTrigger.first()).toBeVisible();
+    } else {
+      await expect(this.passedStatusText.first()).toBeVisible();
+    }
+
+    await expect(this.challengeProgressHeading).toBeVisible();
+    await expect(this.fundedStageLabel).toBeVisible();
+  }
+
+  /**
+   * Open header Notifications panel (read-only).
+   */
+  async openNotificationsPanel() {
+    await this.expectLoaded();
+    await expect(this.notificationsTrigger).toBeVisible();
+    await this.notificationsTrigger.click();
+    await expect(this.notificationsPanelHeading).toBeVisible();
+    await expect(this.viewAllNotificationsLink).toBeVisible();
+  }
+
+  async closeNotificationsPanel() {
+    await this.page.keyboard.press('Escape').catch(() => {});
+  }
+
+  /**
+   * FUN-034 B: Evaluation-pass notification must be present in the open panel.
+   * Missing notification fails (do not soft-skip after Passed fixture is confirmed).
+   */
+  async expectEvaluationPassNotificationVisible() {
+    await this.openNotificationsPanel();
+
+    const panelRoot = this.notificationsPanelHeading.locator(
+      'xpath=ancestor::*[.//a[normalize-space()="View All Notifications"]][1]'
+    );
+    const passInPanel = panelRoot.getByText(
+      /passed|evaluation pass|profit target (reached|met|hit)|challenge passed/i
+    );
+
+    await expect(
+      passInPanel.first(),
+      'Evaluation-pass notification should be visible in the Notifications panel'
+    ).toBeVisible();
+
+    await this.closeNotificationsPanel();
+  }
+
+  /**
+   * FUN-035 readiness: live UI already shows Failed (header Account # … Failed,
+   * Challenge failed, and/or Failed chip). Does not invent or force Failed.
+   * Reuses existing Failed locators from Overview inventory.
+   */
+  async hasFailedEvaluationStatusVisible() {
+    await this.expectLoaded();
+
+    const switcherLabel = (
+      await this.accountSwitcherTrigger.first().innerText().catch(() => '')
+    )
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (/\bFailed\b/i.test(switcherLabel)) {
+      return true;
+    }
+
+    if (
+      await this.challengeFailedStatus.isVisible().catch(() => false)
+    ) {
+      return true;
+    }
+
+    return this.failedStatusChip.isVisible().catch(() => false);
+  }
+
+  /**
+   * FUN-035 A: Observe-only Failed status on Overview (max-drawdown fail fixture).
+   * Reuses challengeFailedStatus / failedStatusChip; does not mutate account state.
+   */
+  async expectEvaluationFailedStatusVisible() {
+    await this.expectLoaded();
+
+    const hasFailed = await this.hasFailedEvaluationStatusVisible();
+    expect(
+      hasFailed,
+      'Failed evaluation status should be visible on the live Overview'
+    ).toBe(true);
+
+    const challengeFailedVisible = await this.challengeFailedStatus
+      .isVisible()
+      .catch(() => false);
+    if (challengeFailedVisible) {
+      await expect(this.challengeFailedStatus).toBeVisible();
+    }
+
+    const failedChipVisible = await this.failedStatusChip
+      .isVisible()
+      .catch(() => false);
+    if (failedChipVisible) {
+      await expect(this.failedStatusChip).toBeVisible();
+    }
+
+    const switcherLabel = (
+      await this.accountSwitcherTrigger.first().innerText().catch(() => '')
+    )
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (/\bFailed\b/i.test(switcherLabel)) {
+      await expect(this.accountSwitcherTrigger.first()).toBeVisible();
+      expect(switcherLabel).toMatch(/\bFailed\b/i);
+    }
+
+    await expect(this.maxDrawdownLabel).toBeVisible();
+  }
+
+  /**
+   * FUN-035 C: Evaluation-fail / rule-violation notification in Notifications panel.
+   * Missing notification fails after Failed fixture is confirmed. Email not asserted.
+   */
+  async expectEvaluationFailNotificationVisible() {
+    await this.openNotificationsPanel();
+
+    const panelRoot = this.notificationsPanelHeading.locator(
+      'xpath=ancestor::*[.//a[normalize-space()="View All Notifications"]][1]'
+    );
+    const failInPanel = panelRoot.getByText(
+      /failed|challenge failed|max drawdown|drawdown|rule violation|account suspended|evaluation fail/i
+    );
+
+    await expect(
+      failInPanel.first(),
+      'Evaluation-fail notification should be visible in the Notifications panel'
+    ).toBeVisible();
+
+    await this.closeNotificationsPanel();
   }
 
   async openUserMenu() {
