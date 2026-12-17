@@ -10,6 +10,7 @@ Environment-based configuration via .env (no secrets in code)
 CI pipeline with GitHub Actions (.github/workflows/playwright.yml)
 HTML test reports generated on every run
 Documentation of the app's features and test coverage (docs/)
+
 Tech Stack
 Area	Tool
 Test framework	Playwright Test
@@ -18,6 +19,7 @@ Pattern	Page Object Model
 CI/CD	GitHub Actions
 Reporting	Playwright HTML report
 Project Structure
+
 .
 ├── .github/workflows/   # CI pipeline (playwright.yml)
 ├── docs/                # Feature inventory, test coverage, QA roadmap
@@ -27,6 +29,8 @@ Project Structure
 ├── .env.example         # Template for environment variables
 ├── playwright.config.js # Playwright configuration
 └── package.json
+
+
 Test Coverage
 Area	Examples of what is verified	Status
 Authentication	Login, invalid credentials, session handling	TODO: update
